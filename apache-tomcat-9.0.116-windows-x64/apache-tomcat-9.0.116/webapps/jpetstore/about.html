@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us - Paws & Claws</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f5f7fa;color:#333;}
+
+/* HERO */
+.hero{
+    height:70vh;
+    background:url('https://images.unsplash.com/photo-1518717758536-85ae29035b6d') center/cover no-repeat;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    text-align:center;
+    position:relative;
+}
+.hero::after{
+    content:"";
+    position:absolute;
+    width:100%;height:100%;
+    background:rgba(0,0,0,0.6);
+}
+.hero-content{position:relative;z-index:2;}
+.hero h1{font-size:50px;margin-bottom:10px;}
+.hero p{font-size:20px;opacity:0.9;}
+
+/* ABOUT */
+.section{padding:60px 10%;}
+.about{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+    align-items:center;
+}
+.about img{width:100%;border-radius:20px;}
+.about-text h2{font-size:36px;margin-bottom:20px;color:#222;}
+.about-text p{line-height:1.7;margin-bottom:15px;}
+
+/* CARDS */
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:25px;
+    margin-top:40px;
+}
+.card{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+.card:hover{transform:translateY(-10px);}
+.card h3{margin:15px 0;}
+
+/* TEAM */
+.team{
+    text-align:center;
+}
+.team h2{margin-bottom:40px;font-size:36px;}
+.team-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:30px;
+}
+.member{
+    background:white;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+.member img{
+    width:100%;
+    border-radius:15px;
+}
+
+/* CTA */
+.cta{
+    background:linear-gradient(135deg,#f0b400,#ff8c00);
+    color:white;
+    text-align:center;
+    padding:60px 20px;
+}
+.cta button{
+    padding:15px 30px;
+    border:none;
+    background:white;
+    color:#ff8c00;
+    font-weight:600;
+    border-radius:30px;
+    cursor:pointer;
+    margin-top:20px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .about{grid-template-columns:1fr;}
+    .hero h1{font-size:32px;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div class="hero-content">
+        <h1>About Paws & Claws 🐾</h1>
+        <p>We connect pets with loving families</p>
+    </div>
+</div>
+
+<!-- ABOUT -->
+<div class="section about">
+    <img src="https://images.unsplash.com/photo-1558788353-f76d92427f16">
+    <div class="about-text">
+        <h2>Who We Are</h2>
+        <p>Paws & Claws is a modern pet store dedicated to helping you find your perfect companion. We believe pets are family and deserve love, care, and happiness.</p>
+        <p>We provide healthy, vaccinated pets and ensure a smooth adoption experience for every customer.</p>
+    </div>
+</div>
+
+<!-- FEATURES -->
+<div class="section">
+    <div class="cards">
+        <div class="card">
+            <h3>🐶 Healthy Pets</h3>
+            <p>All pets are vaccinated and well cared for.</p>
+        </div>
+        <div class="card">
+            <h3>🏡 Easy Adoption</h3>
+            <p>Simple and quick adoption process.</p>
+        </div>
+        <div class="card">
+            <h3>❤️ Loving Care</h3>
+            <p>We ensure pets go to caring families.</p>
+        </div>
+    </div>
+</div>
+
+<!-- TEAM -->
+<!--<div class="section team">
+    <h2>Meet Our Team</h2>
+    <div class="team-grid">
+        <div class="member">
+            <img src="https://randomuser.me/api/portraits/women/44.jpg">
+            <h4>Sarika</h4>
+            <p>Founder</p>
+        </div>
+        <div class="member">
+            <img src="https://randomuser.me/api/portraits/men/32.jpg">
+            <h4>Rahul</h4>
+            <p>Manager</p>
+        </div>
+        <div class="member">
+            <img src="https://randomuser.me/api/portraits/women/68.jpg">
+            <h4>Priya</h4>
+            <p>Pet Specialist</p>
+        </div>
+    </div>
+</div>-->
+
+<!-- CTA -->
+<!--<div class="cta">
+    <h2>Find Your Perfect Pet Today!</h2>
+    <button onclick="explore()">Explore Pets</button>
+</div>-->
+
+<div class="section" style="background:#fff;">
+    <h2 style="text-align:center; font-size:36px; margin-bottom:40px;">Why Choose Us? 🐾</h2>
+
+    <div class="cards">
+        
+        <div class="card">
+            <h3>100% Care</h3>
+            <p>All pets are vaccinated & healthy</p>
+        </div>
+        <div class="card">
+            <h3>24/7 Support</h3>
+            <p>We guide you even after adoption</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function explore(){
+    alert("Redirecting to pets section...");
+    window.location.href="/jpetstore/actions/Catalog.action";
+}
+</script>
+
+</body>
+</html>

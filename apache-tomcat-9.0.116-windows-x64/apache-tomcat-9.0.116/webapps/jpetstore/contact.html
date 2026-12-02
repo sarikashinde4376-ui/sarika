@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us - Paws & Claws</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f5f7fa;color:#333;}
+
+/* HERO */
+.hero{
+    height:50vh;
+    background:linear-gradient(135deg,#f4eff3,#171618);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    text-align:center;
+}
+.hero h1{font-size:42px;}
+.hero p{margin-top:10px;font-size:18px;}
+
+/* CONTACT SECTION */
+.section{padding:60px 10%;}
+.contact-container{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+}
+
+/* FORM */
+.form-box{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+.form-box h2{margin-bottom:20px;}
+.form-box input,
+.form-box textarea{
+    width:100%;
+    padding:12px;
+    margin-bottom:15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+}
+.form-box button{
+    background:#ff8c00;
+    color:white;
+    border:none;
+    padding:12px 25px;
+    border-radius:25px;
+    cursor:pointer;
+    font-weight:600;
+}
+
+/* INFO */
+.info-box{
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+.info-box h2{margin-bottom:20px;}
+.info-item{margin-bottom:15px;}
+
+/* MAP */
+.map{
+    margin-top:40px;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+/* FOOTER */
+footer{
+    background:#1a1a1a;
+    color:white;
+    text-align:center;
+    padding:20px;
+    margin-top:40px;
+}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+    .contact-container{grid-template-columns:1fr;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- HERO -->
+<div class="hero">
+    <div>
+        <h1>Contact Us 📞</h1>
+        <p>We’d love to hear from you!</p>
+    </div>
+</div>
+
+<!-- CONTACT -->
+<div class="section">
+    <div class="contact-container">
+
+        <!-- FORM -->
+        <div class="form-box">
+            <h2>Send Message</h2>
+            <input type="text" placeholder="Your Name">
+            <input type="email" placeholder="Your Email">
+            <textarea rows="5" placeholder="Your Message"></textarea>
+            <button onclick="sendMsg()">Send Message</button>
+        </div>
+
+        <!-- INFO -->
+        <div class="info-box">
+            <h2>Contact Information</h2>
+            <div class="info-item">📍 Pune, India</div>
+            <div class="info-item">📞 +91 7841938636</div>
+            <div class="info-item">📧 sarikashinde4376@gmail.com</div>
+            <div class="info-item">⏰ Mon - Sat: 9AM - 8PM</div>
+        </div>
+
+    </div>
+
+    <!-- MAP -->
+    <div class="map">
+        <iframe src="https://maps.google.com/maps?q=pune&t=&z=13&ie=UTF8&iwloc=&output=embed" width="100%" height="300" frameborder="0" style="border:0;"></iframe>
+    </div>
+</div>
+
+<footer>
+    <p>© 2024 Paws & Claws | Made with ❤️</p>
+</footer>
+
+<script>
+function sendMsg(){
+    alert("Message sent successfully! ✅");
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,7 @@
+0:0:0:0:0:0:0:1 - - [21/Apr/2026:00:21:27 +0530] "POST /jpetstore/actions/Cart.action HTTP/1.1" 200 7369
+0:0:0:0:0:0:0:1 - - [21/Apr/2026:00:21:34 +0530] "POST /jpetstore/actions/Cart.action HTTP/1.1" 200 7369
+0:0:0:0:0:0:0:1 - - [21/Apr/2026:00:21:34 +0530] "GET /jpetstore/css/style.css HTTP/1.1" 200 2472
+0:0:0:0:0:0:0:1 - - [21/Apr/2026:00:21:34 +0530] "GET /jpetstore/css/jpetstore.css HTTP/1.1" 200 8025
+0:0:0:0:0:0:0:1 - - [21/Apr/2026:00:21:34 +0530] "GET /jpetstore/images/banner.jpg HTTP/1.1" 200 48001
+0:0:0:0:0:0:0:1 - - [21/Apr/2026:00:21:34 +0530] "GET /jpetstore/images/logo-topbar.gif HTTP/1.1" 200 12512
+0:0:0:0:0:0:0:1 - - [21/Apr/2026:00:21:34 +0530] "GET /favicon.ico HTTP/1.1" 200 21630

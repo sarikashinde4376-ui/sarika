@@ -1,0 +1,17 @@
+127.0.0.1 - - [02/Dec/2026:21:03:37 +0530] "GET / HTTP/1.1" 200 11430
+127.0.0.1 - - [02/Dec/2026:21:03:38 +0530] "GET /jpetstore/ HTTP/1.1" 200 7158
+127.0.0.1 - - [02/Dec/2026:21:04:30 +0530] "GET /jpetstore/ HTTP/1.1" 200 7158
+127.0.0.1 - - [02/Dec/2026:21:04:32 +0530] "GET /favicon.ico HTTP/1.1" 200 21630
+127.0.0.1 - - [02/Dec/2026:21:06:03 +0530] "GET /jpetstore/ HTTP/1.1" 200 7158
+127.0.0.1 - - [02/Dec/2026:21:06:03 +0530] "GET /favicon.ico HTTP/1.1" 200 21630
+127.0.0.1 - - [02/Dec/2026:21:06:07 +0530] "GET /jpetstore/actions/Catalog.action HTTP/1.1" 200 20510
+127.0.0.1 - - [02/Dec/2026:21:06:07 +0530] "GET /jpetstore/css/style.css HTTP/1.1" 200 2514
+127.0.0.1 - - [02/Dec/2026:21:06:07 +0530] "GET /jpetstore/css/jpetstore.css HTTP/1.1" 200 9040
+127.0.0.1 - - [02/Dec/2026:21:06:07 +0530] "GET /jpetstore/images/slideshow2.jpg HTTP/1.1" 200 31288
+127.0.0.1 - - [02/Dec/2026:21:06:07 +0530] "GET /jpetstore/images/slideshow%201.jpg HTTP/1.1" 200 149310
+127.0.0.1 - - [02/Dec/2026:21:06:07 +0530] "GET /jpetstore/images/logo-topbar.gif HTTP/1.1" 200 1579226
+127.0.0.1 - - [02/Dec/2026:21:06:07 +0530] "GET /jpetstore/images/slideshow%203.jpg HTTP/1.1" 200 46906
+127.0.0.1 - - [02/Dec/2026:21:14:53 +0530] "GET /jpetstore/ HTTP/1.1" 200 7158
+127.0.0.1 - - [02/Dec/2026:21:14:54 +0530] "GET /favicon.ico HTTP/1.1" 200 21630
+127.0.0.1 - - [02/Dec/2026:21:15:03 +0530] "GET /jpetstore/ HTTP/1.1" 200 7158
+127.0.0.1 - - [02/Dec/2026:21:15:03 +0530] "GET /favicon.ico HTTP/1.1" 200 21630

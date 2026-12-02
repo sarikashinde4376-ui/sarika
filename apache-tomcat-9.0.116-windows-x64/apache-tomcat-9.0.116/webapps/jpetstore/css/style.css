@@ -1,0 +1,147 @@
+/* ===== BODY ===== */
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f5f7fa;
+}
+
+/* ===== LOGIN CARD ===== */
+.login-card {
+    width: 350px;
+    margin: 60px auto;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+/* ===== TITLE ===== */
+.login-card h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+/* ===== INPUT FIELDS ===== */
+.login-card input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    outline: none;
+    transition: 0.3s;
+}
+
+/* INPUT FOCUS EFFECT */
+.login-card input:focus {
+    border-color: #4CAF50;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+}
+
+/* ===== LOGIN BUTTON ===== */
+.login-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(45deg, #4CAF50, #2e7d32);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: 0.3s;
+}
+
+/* BUTTON HOVER */
+.login-btn:hover {
+    background: linear-gradient(45deg, #2e7d32, #1b5e20);
+}
+
+/* ===== REGISTER LINK ===== */
+.register-text {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.register-text a {
+    color: #4CAF50;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.register-text a:hover {
+    text-decoration: underline;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 500px) {
+    .login-card {
+        width: 90%;
+        padding: 20px;
+    }
+}
+/* ===== MODERN HEADER ===== */
+.modern-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f5f5f5;
+  padding: 12px 30px;
+  border-radius: 12px;
+}
+
+/* LEFT */
+.left-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-img {
+  height: 45px;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+/* CENTER */
+.center-section {
+  display: flex;
+  gap: 25px;
+}
+
+.center-section a {
+  text-decoration: none;
+  color: #333;
+  font-size: 16px;
+}
+
+.center-section a:hover {
+  color: #f0c040;
+}
+
+/* RIGHT */
+.right-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.right-section input {
+  padding: 5px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .center-section {
+    display: none;
+  }
+}
+* {
+  transition: all 0.3s ease;
+}
+

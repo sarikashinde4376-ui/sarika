@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<!-- saved from url=(0012)about:srcdoc -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+				
+				<meta name="viewport" content="width=device-width, initial-scale=1.0">
+				<style>
+					body {
+						background-color: white; /* Ensure the iframe has a white background */
+					}
+				</style>
+				<script>
+					var Z_CDN_WHITELIST = [
+						'cdn.jsdelivr.net',
+						'cdnjs.cloudflare.com',
+						'cdn.tailwindcss.com',
+						'unpkg.com',
+						'fonts.googleapis.com',
+						'd3js.org',
+						'cdn.babylonjs.com',
+						'html2canvas.hertzen.com',
+						'code.jquery.com',
+						'cdn.datatables.net',
+						'kit.fontawesome.com',
+						'code.createjs.com',
+						'cdn.plot.ly',
+						'fonts.gstatic.com',
+						'www.rgraph.net',
+						'api.mapbox.com',
+						'polyfill.io',
+						'cdn.quilljs.com',
+						'picsum.photos',
+						'esm.sh'
+					];
+
+					function z_isUrlInWhitelist(url) {
+						if (!url || typeof url !== 'string') {
+							return false;
+						}
+						try {
+							const urlObj = new URL(url);
+							const hostname = urlObj.hostname;
+							return Z_CDN_WHITELIST.some(domain => hostname === domain);
+						} catch (e) {
+							return false;
+						}
+					}
+
+						function z_proxyCdnUrl(url) {
+						if (!url || !url.startsWith('http')) {
+							return url;
+						}
+							if (!z_isUrlInWhitelist(url)) {
+							return url;
+						}
+						if (!url.startsWith('https://artifacts-cdn.chatglm.site/')) {
+							return 'https://artifacts-cdn.chatglm.site/' + url;
+						}
+						return url;
+					}
+					
+					// 增强版外部链接拦截 - 适合放在模板字符串中
+					document.addEventListener('click', function (ev) {
+						try {
+							const anchor = ev.target?.closest?.('a[href]') || null;
+							if (!anchor) return;
+
+							let href = anchor.getAttribute('href')?.trim() || '';
+							if (!href) return;
+
+							if (href.startsWith('javascript:')) return;
+
+							// 新需求：href="#" 的链接完全阻止跳转和任何行为
+							if (href === '#') {
+								ev.preventDefault();
+								return;
+							}
+
+							// 处理其他内部锚点（如 #about、#contact 等）
+							if (href.startsWith('#')) {
+								const rawId = href.slice(1);
+								if (!rawId) return;
+
+								const id = decodeURIComponent(rawId);
+								const target = 
+									document.getElementById(id) ||
+									document.querySelector('a[name="' + id.replace(/"/g, '\"') + '"]') ||
+									document.querySelector('[name="' + id.replace(/"/g, '\"') + '"]');
+
+								if (target && target.scrollIntoView) {
+									ev.preventDefault();
+									try {
+										history.pushState(null, '', href);
+									} catch (e) {}
+									target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+								}
+								return;
+							}
+
+							// 处理外部链接
+							let url;
+							try {
+								url = new URL(href, window.location.href);
+							} catch (e) {
+								return;
+							}
+
+							if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+							const isExternal = url.hostname !== window.location.hostname;
+
+							if (isExternal || anchor.getAttribute('target') === '_blank') {
+								ev.preventDefault();
+								window.open(url.toString(), '_blank', 'noopener,noreferrer');
+							}
+
+						} catch (e) {
+							// 出错时不阻止默认行为
+						}
+					}, true);
+
+					// 1. 暴力清除函数：从 DOM 层面抹除 onclick 属性
+					var Z_removeInlineOnclick = function () {
+						// 专门锁定 href="#" 且带有 onclick 的 a 标签
+						const targetedLinks = document.querySelectorAll('a[href="#"][onclick]');
+						for (let i = 0; i < targetedLinks.length; i++) {
+							targetedLinks[i].removeAttribute('onclick');
+							targetedLinks[i].onclick = null; // 确保 JS 层的赋值也被清理
+						}
+					};
+					// 3. 动态监测：防止页面通过异步加载重新生成带 onclick 的元素
+					var z_observer = new MutationObserver(function () {
+						Z_removeInlineOnclick();
+					});
+
+					z_observer.observe(document.documentElement, {
+						childList: true,
+						subtree: true,
+						attributes: true,
+						attributeFilter: ['onclick']
+					});
+
+					// 4. 初始化执行一次
+					Z_removeInlineOnclick();
+
+					const Z_rawCreateElement = document.createElement;
+
+					document.createElement = function (tagName, ...args) {
+						const el = Z_rawCreateElement.call(this, tagName, ...args);
+
+						if (tagName.toLowerCase() === 'script') {
+							const rawSetAttribute = el.setAttribute;
+							const rawGetAttribute = el.getAttribute;
+							let srcValue = '';
+							
+							el.setAttribute = function (name, value) {
+								if (name === 'src' && typeof value === 'string') {
+									value = z_proxyCdnUrl(value);
+									srcValue = value;
+								}
+								return rawSetAttribute.call(this, name, value);
+							};
+
+							Object.defineProperty(el, 'src', {
+								get: function() {
+									return srcValue || rawGetAttribute.call(this, 'src') || '';
+								},
+								set: function(value) {
+									if (typeof value === 'string') {
+										srcValue = z_proxyCdnUrl(value);
+										rawSetAttribute.call(this, 'src', srcValue);
+									} else {
+										srcValue = value;
+									}
+								},
+								configurable: true,
+								enumerable: true
+							});
+						}
+
+						if (tagName.toLowerCase() === 'link') {
+							const rawSetAttribute = el.setAttribute;
+							const rawGetAttribute = el.getAttribute;
+							let hrefValue = '';
+							
+							el.setAttribute = function (name, value) {
+								if (name === 'href' && typeof value === 'string') {
+									value = z_proxyCdnUrl(value);
+									hrefValue = value;
+								}
+								return rawSetAttribute.call(this, name, value);
+							};
+
+							Object.defineProperty(el, 'href', {
+								get: function() {
+									return hrefValue || rawGetAttribute.call(this, 'href') || '';
+								},
+								set: function(value) {
+									if (typeof value === 'string') {
+										hrefValue = z_proxyCdnUrl(value);
+										rawSetAttribute.call(this, 'href', hrefValue);
+									} else {
+										hrefValue = value;
+									}
+								},
+								configurable: true,
+								enumerable: true
+							});
+						}
+
+						return el;
+					};
+
+					const Z_OriginalXMLHttpRequest = window.XMLHttpRequest;
+					window.XMLHttpRequest = function (...args) {
+						const xhr = new Z_OriginalXMLHttpRequest(...args);
+						const rawOpen = xhr.open;
+
+						xhr.open = function (method, url, ...rest) {
+							if (typeof url === 'string') {
+								const methodUpper = (method || '').toUpperCase();
+								if (methodUpper === 'GET' && z_isUrlInWhitelist(url)) {
+									url = z_proxyCdnUrl(url);
+								}
+							}
+							return rawOpen.call(this, method, url, ...rest);
+						};
+
+						return xhr;
+					};
+
+					window.XMLHttpRequest.prototype = Z_OriginalXMLHttpRequest.prototype;
+					Object.setPrototypeOf(window.XMLHttpRequest, Z_OriginalXMLHttpRequest);
+
+					const z_originalFetch = window.fetch;
+					window.fetch = async function (...args) {
+						if (args.length > 0) {
+							let url = '';
+							let method = 'GET';
+							
+							if (typeof args[0] === 'string') {
+								url = args[0];
+								if (args[1] && args[1].method) {
+									method = args[1].method.toUpperCase();
+								}
+								if (method === 'GET' && z_isUrlInWhitelist(url)) {
+									args[0] = z_proxyCdnUrl(url);
+								}
+							} else if (args[0] instanceof Request) {
+								const originalUrl = args[0].url;
+								method = (args[0].method || 'GET').toUpperCase();
+								if (method === 'GET' && z_isUrlInWhitelist(originalUrl)) {
+									const proxiedUrl = z_proxyCdnUrl(originalUrl);
+									if (proxiedUrl !== originalUrl) {
+										args[0] = new Request(proxiedUrl, args[0]);
+									}
+								}
+							}
+						}
+						return z_originalFetch.apply(this, args);
+					};
+				</script>
+			</head>
+			<body style="background: rgb(240, 255, 244);">
+				
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paws &amp; Claws - Pet Store Logo</title>
+    <link href="https://artifacts-cdn.chatglm.site/https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Quicksand:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --coral: #FF6B6B;
+            --coral-dark: #E85555;
+            --teal: #4ECDC4;
+            --teal-dark: #3AB8B0;
+            --yellow: #FFE66D;
+            --yellow-dark: #FFD93D;
+            --pink: #FF8FAB;
+            --lavender: #C3ACD0;
+            --cream: #FFF8F0;
+            --warm-bg: #FEF5E7;
+            --brown: #6D4C41;
+            --brown-light: #8D6E63;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--warm-bg);
+            background-image:
+                radial-gradient(circle at 20% 30%, rgba(255,107,107,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(78,205,196,0.08) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255,230,109,0.06) 0%, transparent 60%);
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Floating paw prints in background */
+        .bg-paws {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .bg-paw {
+            position: absolute;
+            opacity: 0.04;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.05; }
+            90% { opacity: 0.05; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        .logo-showcase {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 36px;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            width: 360px;
+            height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: popIn 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            opacity: 0;
+        }
+        @keyframes popIn {
+            to { opacity: 1; transform: scale(1); }
+            from { opacity: 0; transform: scale(0.7); }
+        }
+
+        /* Bouncy shadow */
+        .logo-shadow {
+            position: absolute;
+            bottom: -8px;
+            width: 240px;
+            height: 20px;
+            background: radial-gradient(ellipse, rgba(109,76,65,0.12) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: shadowPulse 3s ease-in-out infinite;
+        }
+        @keyframes shadowPulse {
+            0%, 100% { transform: scaleX(1); opacity: 1; }
+            50% { transform: scaleX(0.9); opacity: 0.7; }
+        }
+
+        .logo-svg {
+            position: relative;
+            z-index: 2;
+            width: 360px;
+            height: 360px;
+            filter: drop-shadow(0 8px 24px rgba(255,107,107,0.15)) drop-shadow(0 4px 12px rgba(78,205,196,0.1));
+            animation: gentleFloat 4s ease-in-out infinite;
+        }
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        /* Wiggle on hover */
+        .logo-svg:hover {
+            animation: wiggle 0.6s ease-in-out;
+        }
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            20% { transform: rotate(-3deg); }
+            40% { transform: rotate(3deg); }
+            60% { transform: rotate(-2deg); }
+            80% { transform: rotate(2deg); }
+        }
+
+        /* Tail wag animation */
+        .tail-wag {
+            transform-origin: 295px 230px;
+            animation: wagTail 1s ease-in-out infinite;
+        }
+        @keyframes wagTail {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(12deg); }
+            75% { transform: rotate(-5deg); }
+        }
+
+        /* Blink animation for eyes */
+        .eye-blink {
+            animation: blink 4s ease-in-out infinite;
+        }
+        @keyframes blink {
+            0%, 42%, 46%, 100% { transform: scaleY(1); }
+            44% { transform: scaleY(0.1); }
+        }
+
+        /* Heart beat */
+        .heart-beat {
+            animation: heartBeat 1.5s ease-in-out infinite;
+            transform-origin: center;
+        }
+        @keyframes heartBeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+        }
+
+        /* Sparkle rotation */
+        .sparkle-1 { animation: sparkleSpin 3s linear infinite; transform-origin: center; }
+        .sparkle-2 { animation: sparkleSpin 4s linear infinite reverse; transform-origin: center; }
+        .sparkle-3 { animation: sparkleSpin 3.5s linear infinite; transform-origin: center; }
+        @keyframes sparkleSpin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Star twinkle */
+        .star-twinkle {
+            animation: twinkle 2s ease-in-out infinite;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+
+        .brand-area {
+            text-align: center;
+            animation: fadeUp 0.8s 0.3s ease-out forwards;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand-name {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--coral) 0%, var(--pink) 40%, var(--coral) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 1px;
+        }
+
+        .brand-name span {
+            background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        .brand-tagline {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--brown-light);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        /* Color variant buttons */
+        .variant-bar {
+            display: flex;
+            gap: 10px;
+            animation: fadeUp 0.8s 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        .variant-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .variant-btn:hover { transform: scale(1.15); }
+        .variant-btn.active { border-color: var(--brown); transform: scale(1.15); }
+        .variant-btn::after {
+            content: '';
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+        }
+        .v-coral::after { background: linear-gradient(135deg, #FF6B6B, #FFE66D); }
+        .v-teal::after { background: linear-gradient(135deg, #4ECDC4, #C3ACD0); }
+        .v-sunset::after { background: linear-gradient(135deg, #FF8FAB, #FFD93D); }
+        .v-mint::after { background: linear-gradient(135deg, #A8E6CF, #FFD3B6); }
+
+        @media (max-width: 420px) {
+            .logo-wrapper, .logo-svg { width: 280px; height: 280px; }
+            .brand-name { font-size: 24px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .logo-svg, .tail-wag, .eye-blink, .heart-beat,
+            .sparkle-1, .sparkle-2, .sparkle-3, .star-twinkle,
+            .bg-paw, .logo-shadow { animation: none !important; }
+        }
+    </style>
+
+
+
+    <!-- Background floating paws -->
+    <div class="bg-paws" id="bgPaws"><svg viewBox="0 0 40 44" width="21.454416650184008" height="34.89633323804227" class="bg-paw" style="left: 24.0719%; animation-duration: 20.9062s; animation-delay: 13.6263s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FF8FAB"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="27.939640680317943" height="46.928158499913266" class="bg-paw" style="left: 48.8349%; animation-duration: 21.8075s; animation-delay: 12.4591s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FF8FAB"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="43.175181033537285" height="45.57449920744898" class="bg-paw" style="left: 48.6298%; animation-duration: 24.0351s; animation-delay: 12.6753s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#4ECDC4"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="42.84225565656214" height="29.533338654248745" class="bg-paw" style="left: 40.322%; animation-duration: 22.2381s; animation-delay: 1.25507s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FF6B6B"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FF6B6B"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FF6B6B"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FF6B6B"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="30.185791108478305" height="45.83681202806998" class="bg-paw" style="left: 91.9101%; animation-duration: 22.7543s; animation-delay: 4.62171s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FFE66D"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="26.788873285624355" height="27.48637756921056" class="bg-paw" style="left: 93.9271%; animation-duration: 15.6194s; animation-delay: 3.58763s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FF6B6B"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FF6B6B"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FF6B6B"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FF6B6B"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="42.37498465368455" height="45.972127289069306" class="bg-paw" style="left: 12.2269%; animation-duration: 27.881s; animation-delay: 2.79821s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FF8FAB"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="21.008950259813567" height="26.57655292708445" class="bg-paw" style="left: 4.55087%; animation-duration: 15.4684s; animation-delay: 12.573s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FFE66D"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="41.64432970979928" height="36.28322134117122" class="bg-paw" style="left: 51.565%; animation-duration: 23.9528s; animation-delay: 5.49348s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#4ECDC4"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="29.626789191595616" height="40.327200678800025" class="bg-paw" style="left: 65.2545%; animation-duration: 16.4056s; animation-delay: 1.83811s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FFE66D"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="25.39125551478328" height="22.228570716539757" class="bg-paw" style="left: 61.7044%; animation-duration: 29.4294s; animation-delay: 8.32432s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#C3ACD0"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#C3ACD0"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#C3ACD0"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#C3ACD0"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="35.8145822818733" height="28.99219091978963" class="bg-paw" style="left: 4.64093%; animation-duration: 18.3148s; animation-delay: 3.02672s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#4ECDC4"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#4ECDC4"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="38.36132977087401" height="27.562633188555658" class="bg-paw" style="left: 71.9244%; animation-duration: 14.0254s; animation-delay: 3.51252s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FF8FAB"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FF8FAB"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="42.87177299491351" height="36.83476649363139" class="bg-paw" style="left: 28.3228%; animation-duration: 17.2829s; animation-delay: 4.24175s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FFE66D"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+            </svg><svg viewBox="0 0 40 44" width="30.701575390291246" height="38.57634623038399" class="bg-paw" style="left: 38.6096%; animation-duration: 23.9496s; animation-delay: 3.45795s;">
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="#FFE66D"></ellipse>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="#FFE66D"></ellipse>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="#FFE66D"></ellipse>
+            </svg></div>
+
+    <div class="logo-showcase">
+        <div class="logo-wrapper">
+            <div class="logo-shadow"></div>
+            <svg class="logo-svg" viewBox="0 0 360 360" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <!-- Main background gradient -->
+                    <radialgradient id="bgGrad" cx="50%" cy="40%" r="55%">
+                        <stop offset="0%" stop-color="#FAFFFE"></stop>
+                        <stop offset="100%" stop-color="#F0FFF4"></stop>
+                    </radialgradient>
+
+                    <!-- Coral gradient -->
+                    <lineargradient id="coralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FF6B6B"></stop>
+                        <stop offset="100%" stop-color="#FF8FAB"></stop>
+                    </lineargradient>
+
+                    <!-- Teal gradient -->
+                    <lineargradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#4ECDC4"></stop>
+                        <stop offset="100%" stop-color="#44B8B0"></stop>
+                    </lineargradient>
+
+                    <!-- Yellow gradient -->
+                    <lineargradient id="yellowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFE66D"></stop>
+                        <stop offset="100%" stop-color="#FFD93D"></stop>
+                    </lineargradient>
+
+                    <!-- Pink gradient -->
+                    <lineargradient id="pinkGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FF8FAB"></stop>
+                        <stop offset="100%" stop-color="#FFB3C6"></stop>
+                    </lineargradient>
+
+                    <!-- Paw pad gradient -->
+                    <radialgradient id="pawPadGrad" cx="45%" cy="40%" r="55%">
+                        <stop offset="0%" stop-color="#FF8FAB"></stop>
+                        <stop offset="100%" stop-color="#FF6B6B"></stop>
+                    </radialgradient>
+
+                    <!-- Outer ring gradient -->
+                    <lineargradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#A8E6CF"></stop>
+                        <stop offset="25%" stop-color="#FFD3B6"></stop>
+                        <stop offset="50%" stop-color="#DCEDC1"></stop>
+                        <stop offset="75%" stop-color="#FFAAA5"></stop>
+                        <stop offset="100%" stop-color="#A8E6CF"></stop>
+                    </lineargradient>
+
+                    <!-- Fur pattern -->
+                    <radialgradient id="furGrad" cx="50%" cy="45%" r="50%">
+                        <stop offset="0%" stop-color="#E8F5E9"></stop>
+                        <stop offset="70%" stop-color="#C8E6C9"></stop>
+                        <stop offset="100%" stop-color="#A5D6A7"></stop>
+                    </radialgradient>
+
+                    <!-- Inner ear -->
+                    <lineargradient id="earInnerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFD3B6"></stop>
+                        <stop offset="100%" stop-color="#FFCAB0"></stop>
+                    </lineargradient>
+
+                    <!-- Nose gradient -->
+                    <radialgradient id="noseGrad" cx="40%" cy="35%" r="60%">
+                        <stop offset="0%" stop-color="#6D4C41"></stop>
+                        <stop offset="100%" stop-color="#4E342E"></stop>
+                    </radialgradient>
+
+                    <!-- Cheek blush -->
+                    <radialgradient id="blushGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FF8FAB" stop-opacity="0.5"></stop>
+                        <stop offset="100%" stop-color="#FF8FAB" stop-opacity="0"></stop>
+                    </radialgradient>
+                </defs>
+
+                <!-- Outer colorful ring -->
+                <circle cx="180" cy="180" r="174" fill="none" stroke="url(#ringGrad)" stroke-width="5" stroke-linecap="round"></circle>
+
+                <!-- Inner dashed decorative ring -->
+                <circle cx="180" cy="180" r="164" fill="none" stroke="#FFE66D" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.5"></circle>
+
+                <!-- Main white circle background -->
+                <circle cx="180" cy="180" r="157" fill="url(#bgGrad)" stroke="none"></circle>
+
+                <!-- Subtle inner shadow circle -->
+                <circle cx="180" cy="180" r="157" fill="none" stroke="#FFCC80" stroke-width="1" opacity="0.3"></circle>
+
+                <!-- Cute dog/cat face -->
+                <!-- Left ear -->
+                <path d="M 105,135 Q 90,70 130,90 Q 140,95 145,120 Z" fill="url(#furGrad)" stroke="#FFB74D" stroke-width="1.5"></path>
+                <path d="M 112,128 Q 102,82 132,96 Q 138,99 141,118 Z" fill="url(#earInnerGrad)" opacity="0.6"></path>
+
+                <!-- Right ear -->
+                <path d="M 255,135 Q 270,70 230,90 Q 220,95 215,120 Z" fill="url(#furGrad)" stroke="#FFB74D" stroke-width="1.5"></path>
+                <path d="M 248,128 Q 258,82 228,96 Q 222,99 219,118 Z" fill="url(#earInnerGrad)" opacity="0.6"></path>
+
+                <!-- Head shape -->
+                <ellipse cx="180" cy="175" rx="72" ry="68" fill="url(#furGrad)" stroke="#FFB74D" stroke-width="1.5"></ellipse>
+
+                <!-- Forehead fur tuft -->
+                <path d="M 165,112 Q 170,100 175,108 Q 180,95 185,108 Q 190,100 195,112" fill="url(#furGrad)" stroke="none"></path>
+
+                <!-- Left eye -->
+                <g class="eye-blink" style="transform-origin: 155px 162px;">
+                    <ellipse cx="155" cy="162" rx="14" ry="15" fill="white"></ellipse>
+                    <ellipse cx="157" cy="163" rx="9" ry="10" fill="#4E342E"></ellipse>
+                    <ellipse cx="160" cy="158" rx="4" ry="4.5" fill="white"></ellipse>
+                    <ellipse cx="153" cy="166" rx="2" ry="2" fill="white" opacity="0.5"></ellipse>
+                </g>
+
+                <!-- Right eye -->
+                <g class="eye-blink" style="transform-origin: 205px 162px;">
+                    <ellipse cx="205" cy="162" rx="14" ry="15" fill="white"></ellipse>
+                    <ellipse cx="207" cy="163" rx="9" ry="10" fill="#4E342E"></ellipse>
+                    <ellipse cx="210" cy="158" rx="4" ry="4.5" fill="white"></ellipse>
+                    <ellipse cx="203" cy="166" rx="2" ry="2" fill="white" opacity="0.5"></ellipse>
+                </g>
+
+                <!-- Cute eyebrows -->
+                <path d="M 140,148 Q 148,143 165,147" fill="none" stroke="#8D6E63" stroke-width="1.8" stroke-linecap="round" opacity="0.4"></path>
+                <path d="M 195,147 Q 212,143 220,148" fill="none" stroke="#8D6E63" stroke-width="1.8" stroke-linecap="round" opacity="0.4"></path>
+
+                <!-- Nose -->
+                <ellipse cx="180" cy="185" rx="10" ry="7.5" fill="url(#noseGrad)"></ellipse>
+                <ellipse cx="177" cy="183" rx="3" ry="2" fill="white" opacity="0.2"></ellipse>
+
+                <!-- Mouth - cute smile -->
+                <path d="M 180,192 Q 172,200 168,197" fill="none" stroke="#6D4C41" stroke-width="1.8" stroke-linecap="round"></path>
+                <path d="M 180,192 Q 188,200 192,197" fill="none" stroke="#6D4C41" stroke-width="1.8" stroke-linecap="round"></path>
+
+                <!-- Tongue (cute!) -->
+                <ellipse cx="180" cy="200" rx="6" ry="8" fill="#FF8FAB" opacity="0.85"></ellipse>
+                <ellipse cx="180" cy="198" rx="4" ry="3" fill="#FFB3C6" opacity="0.5"></ellipse>
+
+                <!-- Cheek blush -->
+                <circle cx="135" cy="185" r="12" fill="url(#blushGrad)"></circle>
+                <circle cx="225" cy="185" r="12" fill="url(#blushGrad)"></circle>
+
+                <!-- Paw prints on the face (decorative) -->
+                <!-- Left paw -->
+                <g transform="translate(130, 218) scale(0.4)" opacity="0.25">
+                    <ellipse cx="0" cy="12" rx="14" ry="11" fill="#FF6B6B"></ellipse>
+                    <ellipse cx="-12" cy="-4" rx="7" ry="8" fill="#FF6B6B"></ellipse>
+                    <ellipse cx="12" cy="-4" rx="7" ry="8" fill="#FF6B6B"></ellipse>
+                    <ellipse cx="-6" cy="-14" rx="6" ry="7" fill="#FF6B6B"></ellipse>
+                    <ellipse cx="6" cy="-14" rx="6" ry="7" fill="#FF6B6B"></ellipse>
+                </g>
+
+                <!-- Right paw -->
+                <g transform="translate(230, 218) scale(0.4)" opacity="0.25">
+                    <ellipse cx="0" cy="12" rx="14" ry="11" fill="#4ECDC4"></ellipse>
+                    <ellipse cx="-12" cy="-4" rx="7" ry="8" fill="#4ECDC4"></ellipse>
+                    <ellipse cx="12" cy="-4" rx="7" ry="8" fill="#4ECDC4"></ellipse>
+                    <ellipse cx="-6" cy="-14" rx="6" ry="7" fill="#4ECDC4"></ellipse>
+                    <ellipse cx="6" cy="-14" rx="6" ry="7" fill="#4ECDC4"></ellipse>
+                </g>
+
+                <!-- Tail peeking from behind (right side) -->
+                <g class="tail-wag">
+                    <path d="M 250,220 Q 285,200 295,175 Q 300,160 290,155 Q 282,152 278,165 Q 272,185 248,215" fill="url(#furGrad)" stroke="#FFB74D" stroke-width="1.5"></path>
+                    <!-- Tail tip color -->
+                    <path d="M 295,175 Q 300,160 290,155 Q 282,152 278,165 Q 280,160 288,158 Q 296,158 293,172 Z" fill="white" opacity="0.7"></path>
+                </g>
+
+                <!-- Sparkles around the logo -->
+                <g class="sparkle-1">
+                    <path d="M 60,80 L 63,74 L 66,80 L 72,83 L 66,86 L 63,92 L 60,86 L 54,83 Z" fill="#FFE66D" opacity="0.8"></path>
+                </g>
+                <g class="sparkle-2">
+                    <path d="M 300,90 L 302,86 L 304,90 L 308,92 L 304,94 L 302,98 L 300,94 L 296,92 Z" fill="#4ECDC4" opacity="0.7"></path>
+                </g>
+                <g class="sparkle-3">
+                    <path d="M 45,250 L 47,246 L 49,250 L 53,252 L 49,254 L 47,258 L 45,254 L 41,252 Z" fill="#FF8FAB" opacity="0.7"></path>
+                </g>
+                <g class="star-twinkle">
+                    <path d="M 318,240 L 320,235 L 322,240 L 327,242 L 322,244 L 320,249 L 318,244 L 313,242 Z" fill="#C3ACD0" opacity="0.6"></path>
+                </g>
+
+                <!-- Heart near the face -->
+                <g class="heart-beat" transform="translate(232, 130) scale(0.6)">
+                    <path d="M 0,8 C -2,2 -10,-2 -12,5 C -14,12 0,20 0,20 C 0,20 14,12 12,5 C 10,-2 2,2 0,8 Z" fill="#FF6B6B" opacity="0.7"></path>
+                </g>
+
+                <!-- Curved text at top -->
+                <path id="topTextPath" d="M 70,180 A 110,110 0 0,1 290,180" fill="none"></path>
+                <text font-family="&#39;Fredoka&#39;, sans-serif" font-size="15" font-weight="600" fill="#6BBF8A" letter-spacing="3">
+                    <textpath href="#topTextPath" startOffset="50%" text-anchor="middle">PAWS</textpath>
+                </text>
+
+                <!-- Curved text at bottom -->
+                <path id="bottomTextPath" d="M 75,195 A 108,108 0 0,0 285,195" fill="none"></path>
+                <text font-family="&#39;Fredoka&#39;, sans-serif" font-size="15" font-weight="600" fill="#FFB088" letter-spacing="3">
+                    <textpath href="#bottomTextPath" startOffset="50%" text-anchor="middle">CLAWS</textpath>
+                </text>
+
+                <!-- Small claw marks accent (left side) -->
+                <g transform="translate(72, 175) rotate(-15)" opacity="0.3">
+                    <path d="M 0,0 L 2,-8 L 4,0" fill="#6BBF8A"></path>
+                    <path d="M 6,0 L 8,-10 L 10,0" fill="#6BBF8A"></path>
+                    <path d="M 12,0 L 14,-8 L 16,0" fill="#6BBF8A"></path>
+                </g>
+
+                <!-- Small claw marks accent (right side) -->
+                <g transform="translate(272, 175) rotate(15)" opacity="0.3">
+                    <path d="M 0,0 L 2,-8 L 4,0" fill="#6BBF8A"></path>
+                    <path d="M 6,0 L 8,-10 L 10,0" fill="#6BBF8A"></path>
+                    <path d="M 12,0 L 14,-8 L 16,0" fill="#6BBF8A"></path>
+                </g>
+
+                <!-- Tiny dots decoration around inner circle -->
+                <g fill="#FFE66D" opacity="0.35">
+                    <circle cx="180" cy="28" r="2"></circle>
+                    <circle cx="180" cy="332" r="2"></circle>
+                    <circle cx="28" cy="180" r="2"></circle>
+                    <circle cx="332" cy="180" r="2"></circle>
+                </g>
+            </svg>
+        </div>
+
+        <div class="brand-area">
+            <div class="brand-name">Paws <span>&amp;</span> Claws</div>
+            <div class="brand-tagline">Where every pet is family</div>
+        </div>
+
+        <!-- Color theme switcher -->
+        <div class="variant-bar">
+            <button class="variant-btn v-coral" title="Coral &amp; Yellow" aria-label="Coral color theme"></button>
+            <button class="variant-btn v-teal" title="Teal &amp; Lavender" aria-label="Teal color theme"></button>
+            <button class="variant-btn v-sunset" title="Sunset Pink" aria-label="Sunset color theme"></button>
+            <button class="variant-btn v-mint active" title="Mint &amp; Peach" aria-label="Mint color theme"></button>
+        </div>
+    </div>
+
+    <script>
+        // Background floating paw prints
+        const bgPaws = document.getElementById('bgPaws');
+        const pawColors = ['#FF6B6B', '#4ECDC4', '#FFE66D', '#FF8FAB', '#C3ACD0'];
+
+        for (let i = 0; i < 15; i++) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 40 44');
+            svg.setAttribute('width', 20 + Math.random() * 25);
+            svg.setAttribute('height', 22 + Math.random() * 28);
+            svg.classList.add('bg-paw');
+            svg.style.left = Math.random() * 100 + '%';
+            svg.style.animationDuration = (12 + Math.random() * 18) + 's';
+            svg.style.animationDelay = (Math.random() * 15) + 's';
+
+            const color = pawColors[Math.floor(Math.random() * pawColors.length)];
+            svg.innerHTML = `
+                <ellipse cx="20" cy="30" rx="10" ry="9" fill="${color}"/>
+                <ellipse cx="10" cy="14" rx="5" ry="6" fill="${color}"/>
+                <ellipse cx="20" cy="9" rx="5" ry="6" fill="${color}"/>
+                <ellipse cx="30" cy="14" rx="5" ry="6" fill="${color}"/>
+            `;
+            bgPaws.appendChild(svg);
+        }
+
+        // Color theme switching
+        const themes = {
+            coral: {
+                ring: ['#FF6B6B', '#FFE66D', '#4ECDC4', '#C3ACD0', '#FF8FAB'],
+                topText: '#FF6B6B',
+                bottomText: '#4ECDC4',
+                claws: '#FF6B6B',
+                clawsR: '#4ECDC4',
+                fur: ['#FFD8A8', '#FFCC80', '#FFB74D'],
+                earInner: ['#FFB3C6', '#FF8FAB'],
+                bg: ['#FFFDF9', '#FFF0E0'],
+            },
+            teal: {
+                ring: ['#4ECDC4', '#A8E6CF', '#C3ACD0', '#87CEEB', '#4ECDC4'],
+                topText: '#4ECDC4',
+                bottomText: '#C3ACD0',
+                claws: '#4ECDC4',
+                clawsR: '#C3ACD0',
+                fur: ['#D4F0EB', '#B2EBE4', '#80CBC4'],
+                earInner: ['#C3ACD0', '#B39DDB'],
+                bg: ['#F8FFFE', '#E8F8F5'],
+            },
+            sunset: {
+                ring: ['#FF8FAB', '#FFD93D', '#FF6B6B', '#FFAB76', '#FF8FAB'],
+                topText: '#FF8FAB',
+                bottomText: '#FFD93D',
+                claws: '#FF8FAB',
+                clawsR: '#FFD93D',
+                fur: ['#FFE0CC', '#FFD1B3', '#FFC299'],
+                earInner: ['#FFB3C6', '#FF8FAB'],
+                bg: ['#FFFBF8', '#FFF0E8'],
+            },
+            mint: {
+                ring: ['#A8E6CF', '#FFD3B6', '#DCEDC1', '#FFAAA5', '#A8E6CF'],
+                topText: '#6BBF8A',
+                bottomText: '#FFB088',
+                claws: '#6BBF8A',
+                clawsR: '#FFB088',
+                fur: ['#E8F5E9', '#C8E6C9', '#A5D6A7'],
+                earInner: ['#FFD3B6', '#FFCAB0'],
+                bg: ['#FAFFFE', '#F0FFF4'],
+            }
+        };
+
+        document.querySelectorAll('.variant-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const themeName = btn.classList.contains('v-coral') ? 'coral' :
+                                  btn.classList.contains('v-teal') ? 'teal' :
+                                  btn.classList.contains('v-sunset') ? 'sunset' : 'mint';
+                const t = themes[themeName];
+
+                // Update ring gradient
+                const ringGrad = document.getElementById('ringGrad');
+                const stops = ringGrad.querySelectorAll('stop');
+                t.ring.forEach((c, i) => { if (stops[i]) stops[i].setAttribute('stop-color', c); });
+
+                // Update text colors
+                document.querySelectorAll('text').forEach(text => {
+                    const path = text.querySelector('textPath');
+                    if (path) {
+                        const href = path.getAttribute('href');
+                        if (href === '#topTextPath') path.parentElement.setAttribute('fill', t.topText);
+                        if (href === '#bottomTextPath') path.parentElement.setAttribute('fill', t.bottomText);
+                    }
+                });
+
+                // Update fur
+                const furGrad = document.getElementById('furGrad');
+                const furStops = furGrad.querySelectorAll('stop');
+                t.fur.forEach((c, i) => { if (furStops[i]) furStops[i].setAttribute('stop-color', c); });
+
+                // Update ear inner
+                const earGrad = document.getElementById('earInnerGrad');
+                const earStops = earGrad.querySelectorAll('stop');
+                t.earInner.forEach((c, i) => { if (earStops[i]) earStops[i].setAttribute('stop-color', c); });
+
+                // Update background
+                const bgGrad = document.getElementById('bgGrad');
+                const bgStops = bgGrad.querySelectorAll('stop');
+                t.bg.forEach((c, i) => { if (bgStops[i]) bgStops[i].setAttribute('stop-color', c); });
+
+                // Update claw marks
+                const allClaws = document.querySelectorAll('.logo-svg g[transform*="rotate"]');
+                allClaws.forEach(g => {
+                    const paths = g.querySelectorAll('path');
+                    const isLeft = g.getAttribute('transform').includes('72');
+                    paths.forEach(p => p.setAttribute('fill', isLeft ? t.claws : t.clawsR));
+                });
+
+                // Update body background subtly
+                document.body.style.background = t.bg[1];
+            });
+        });
+    </script>
+
+
+			
+		
+</body></html>
