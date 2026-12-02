@@ -1,5 +1,3 @@
-# 🐾 Paws & Claws - Pet Shop Management System
-
 A web-based pet shop management system developed
 using Java, JSP, Servlets and MySQL.
 
